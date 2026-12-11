@@ -1,0 +1,561 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum TenantStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum BranchStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  LOCKED
+}
+
+enum RoleScope {
+  PLATFORM
+  TENANT
+}
+
+enum MembershipStatus {
+  ACTIVE
+  EXPIRING
+  EXPIRED
+  FROZEN
+  SUSPENDED
+}
+
+enum MemberSubscriptionStatus {
+  ACTIVE
+  FROZEN
+  EXPIRED
+  CANCELLED
+}
+
+enum EntryMethod {
+  QR_SCAN
+  RECEPTION_DESK
+  GATE_PASS
+}
+
+enum AttendanceStatus {
+  CHECKED_IN
+  CHECKED_OUT
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  PARTIALLY_PAID
+  REFUNDED
+  VOID
+}
+
+enum PaymentMethod {
+  CARD
+  CASH
+  UPI
+  BANK_TRANSFER
+}
+
+enum PaymentStatus {
+  PAID
+  PENDING
+  REFUNDED
+  FAILED
+}
+
+// ==========================================
+// A. PLATFORM, TENANTS & BRANCHES
+// ==========================================
+
+model SaasPlan {
+  id           String   @id @default(uuid()) @db.Uuid
+  code         String   @unique @db.VarChar(50)
+  name         String   @db.VarChar(100)
+  tagline      String?  @db.VarChar(255)
+  monthlyPrice Decimal  @db.Decimal(12, 2)
+  yearlyPrice  Decimal  @db.Decimal(12, 2)
+  maxBranches  Int      @default(1)
+  maxMembers   Int      @default(350)
+  features     Json     @default("[]")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  subscriptions TenantSubscription[]
+
+  @@map("saas_plans")
+}
+
+model Tenant {
+  id           String       @id @default(uuid()) @db.Uuid
+  name         String       @db.VarChar(150)
+  slug         String       @unique @db.VarChar(120)
+  ownerEmail   String       @db.VarChar(255)
+  phone        String?      @db.VarChar(40)
+  countryCode  String       @default("IN") @db.VarChar(8)
+  currency     String       @default("INR") @db.VarChar(10)
+  timezone     String       @default("Asia/Kolkata") @db.VarChar(64)
+  status       TenantStatus @default(TRIAL)
+  deletedAt    DateTime?    @db.Timestamptz(6)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(6)
+
+  settings            TenantSettings?
+  subscriptions       TenantSubscription[]
+  branches            Branch[]
+  roles               Role[]
+  roleAssignments     UserRoleAssignment[]
+  auditLogs           AuditLog[]
+  membershipPlans     MembershipPlan[]
+  members             Member[]
+  memberSubscriptions MemberSubscription[]
+  attendanceLogs      AttendanceLog[]
+  invoices            Invoice[]
+  payments            Payment[]
+
+  @@index([status])
+  @@map("tenants")
+}
+
+model TenantSettings {
+  id                     String   @id @default(uuid()) @db.Uuid
+  tenantId               String   @unique @db.Uuid
+  allowMultiBranchAccess Boolean  @default(true)
+  qrTokenTtlSeconds      Int      @default(60)
+  gracePeriodDays        Int      @default(5)
+  freezeMaxDaysPerYear   Int      @default(30)
+  taxPercentage          Decimal  @default(0) @db.Decimal(5, 2)
+  brandingConfig         Json     @default("{}")
+  createdAt              DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_settings")
+}
+
+model TenantSubscription {
+  id                 String             @id @default(uuid()) @db.Uuid
+  tenantId           String             @db.Uuid
+  saasPlanId         String             @db.Uuid
+  status             SubscriptionStatus @default(TRIALING)
+  currentPeriodStart DateTime           @db.Timestamptz(6)
+  currentPeriodEnd   DateTime           @db.Timestamptz(6)
+  cancelAtPeriodEnd  Boolean            @default(false)
+  createdAt          DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @db.Timestamptz(6)
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  saasPlan SaasPlan @relation(fields: [saasPlanId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, status])
+  @@map("tenant_subscriptions")
+}
+
+model Branch {
+  id          String       @id @default(uuid()) @db.Uuid
+  tenantId    String       @db.Uuid
+  code        String       @db.VarChar(40)
+  name        String       @db.VarChar(150)
+  city        String       @db.VarChar(100)
+  address     String?      @db.VarChar(255)
+  phone       String?      @db.VarChar(40)
+  maxCapacity Int          @default(150)
+  status      BranchStatus @default(ACTIVE)
+  deletedAt   DateTime?    @db.Timestamptz(6)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(6)
+
+  tenant              Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  settings            BranchSettings?
+  roleAssignments     UserRoleAssignment[]
+  members             Member[]
+  memberSubscriptions MemberSubscription[]
+  attendanceLogs      AttendanceLog[]
+  invoices            Invoice[]
+  payments            Payment[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, status])
+  @@map("branches")
+}
+
+model BranchSettings {
+  id               String   @id @default(uuid()) @db.Uuid
+  tenantId         String   @db.Uuid
+  branchId         String   @unique @db.Uuid
+  openingHours     Json     @default("{}")
+  gateIntegration  Boolean  @default(false)
+  autoCheckoutMins Int      @default(180)
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("branch_settings")
+}
+
+// ==========================================
+// B. AUTHENTICATION, USERS, ROLES & AUDIT
+// ==========================================
+
+model User {
+  id            String     @id @default(uuid()) @db.Uuid
+  email         String     @unique @db.VarChar(255)
+  phone         String?    @unique @db.VarChar(40)
+  fullName      String     @db.VarChar(150)
+  passwordHash  String     @db.VarChar(255)
+  status        UserStatus @default(PENDING_VERIFICATION)
+  isPlatformUser Boolean   @default(false)
+  emailVerified Boolean    @default(false)
+  phoneVerified Boolean    @default(false)
+  lastLoginAt   DateTime?  @db.Timestamptz(6)
+  deletedAt     DateTime?  @db.Timestamptz(6)
+  createdAt     DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime   @updatedAt @db.Timestamptz(6)
+
+  sessions        UserSession[]
+  otpCodes        OtpVerification[]
+  roleAssignments UserRoleAssignment[]
+  auditLogs       AuditLog[]
+  memberProfiles  Member[]
+  checkedInLogs   AttendanceLog[]
+  recordedPayments Payment[]
+
+  @@index([status])
+  @@map("users")
+}
+
+model UserSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  refreshTokenHash String    @db.VarChar(255)
+  deviceName       String?   @db.VarChar(120)
+  ipAddress        String?   @db.VarChar(64)
+  userAgent        String?   @db.VarChar(255)
+  expiresAt        DateTime  @db.Timestamptz(6)
+  revokedAt        DateTime? @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@map("user_sessions")
+}
+
+model OtpVerification {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String?   @db.Uuid
+  target      String    @db.VarChar(255)
+  channel     String    @db.VarChar(20)
+  purpose     String    @db.VarChar(40)
+  otpHash     String    @db.VarChar(255)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5)
+  expiresAt   DateTime  @db.Timestamptz(6)
+  consumedAt  DateTime? @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([target, purpose, expiresAt])
+  @@map("otp_verifications")
+}
+
+model Role {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String?   @db.Uuid
+  code        String    @db.VarChar(60)
+  name        String    @db.VarChar(100)
+  description String?   @db.VarChar(255)
+  scope       RoleScope @default(TENANT)
+  isSystem    Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
+
+  tenant          Tenant?              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rolePermissions RolePermission[]
+  assignments     UserRoleAssignment[]
+
+  @@unique([tenantId, code])
+  @@index([scope])
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(100)
+  module      String   @db.VarChar(60)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  rolePermissions RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String   @id @default(uuid()) @db.Uuid
+  roleId       String   @db.Uuid
+  permissionId String   @db.Uuid
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRoleAssignment {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  roleId    String   @db.Uuid
+  tenantId  String?  @db.Uuid
+  branchId  String?  @db.Uuid
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, roleId, tenantId, branchId])
+  @@index([tenantId, userId, isActive])
+  @@map("user_role_assignments")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String?  @db.Uuid
+  actorId    String?  @db.Uuid
+  action     String   @db.VarChar(120)
+  entityType String   @db.VarChar(80)
+  entityId   String?  @db.VarChar(120)
+  metadata   Json     @default("{}")
+  ipAddress  String?  @db.VarChar(64)
+  requestId  String?  @db.VarChar(120)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  actor  User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+// ==========================================
+// C. MEMBERSHIPS & MEMBER MANAGEMENT
+// ==========================================
+
+model MembershipPlan {
+  id               String    @id @default(uuid()) @db.Uuid
+  tenantId         String    @db.Uuid
+  name             String    @db.VarChar(120)
+  category         String    @db.VarChar(80)
+  durationDays     Int
+  price            Decimal   @db.Decimal(12, 2)
+  benefits         Json      @default("[]")
+  allowMultiBranch Boolean   @default(true)
+  isPopular        Boolean   @default(false)
+  isActive         Boolean   @default(true)
+  deletedAt        DateTime? @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(6)
+
+  tenant        Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  subscriptions MemberSubscription[]
+
+  @@index([tenantId, isActive])
+  @@map("membership_plans")
+}
+
+model Member {
+  id               String           @id @default(uuid()) @db.Uuid
+  tenantId         String           @db.Uuid
+  userId           String?          @db.Uuid
+  homeBranchId     String           @db.Uuid
+  memberCode       String           @db.VarChar(40)
+  fullName         String           @db.VarChar(150)
+  email            String           @db.VarChar(255)
+  phone            String           @db.VarChar(40)
+  gender           String?          @db.VarChar(24)
+  dateOfBirth      DateTime?        @db.Date
+  goal             String?          @db.VarChar(200)
+  weightKg         Decimal?         @db.Decimal(5, 2)
+  bodyFatPct       Decimal?         @db.Decimal(5, 2)
+  emergencyContact String?          @db.VarChar(200)
+  avatarColor      String?          @db.VarChar(20)
+  status           MembershipStatus @default(ACTIVE)
+  attendanceStreak Int              @default(0)
+  totalVisits      Int              @default(0)
+  lastCheckInAt    DateTime?        @db.Timestamptz(6)
+  notes            String?          @db.Text
+  deletedAt        DateTime?        @db.Timestamptz(6)
+  createdAt        DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(6)
+
+  tenant         Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user           User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  homeBranch     Branch               @relation(fields: [homeBranchId], references: [id], onDelete: Restrict)
+  subscriptions  MemberSubscription[]
+  attendanceLogs AttendanceLog[]
+  invoices       Invoice[]
+  payments       Payment[]
+
+  @@unique([tenantId, memberCode])
+  @@index([tenantId, status])
+  @@index([tenantId, homeBranchId])
+  @@index([tenantId, email])
+  @@map("members")
+}
+
+model MemberSubscription {
+  id             String                   @id @default(uuid()) @db.Uuid
+  tenantId       String                   @db.Uuid
+  memberId       String                   @db.Uuid
+  planId         String                   @db.Uuid
+  branchId       String                   @db.Uuid
+  status         MemberSubscriptionStatus @default(ACTIVE)
+  startDate      DateTime                 @db.Timestamptz(6)
+  endDate        DateTime                 @db.Timestamptz(6)
+  frozenAt       DateTime?                @db.Timestamptz(6)
+  freezeDaysUsed Int                      @default(0)
+  autoRenew      Boolean                  @default(false)
+  createdAt      DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime                 @updatedAt @db.Timestamptz(6)
+
+  tenant   Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member   Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  plan     MembershipPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  branch   Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  invoices Invoice[]
+
+  @@index([tenantId, memberId, status])
+  @@index([tenantId, endDate])
+  @@map("member_subscriptions")
+}
+
+// ==========================================
+// D. ATTENDANCE & CHECK-IN ENGINE
+// ==========================================
+
+model AttendanceLog {
+  id                String           @id @default(uuid()) @db.Uuid
+  tenantId          String           @db.Uuid
+  branchId          String           @db.Uuid
+  memberId          String           @db.Uuid
+  checkedInByUserId String?          @db.Uuid
+  entryMethod       EntryMethod      @default(RECEPTION_DESK)
+  status            AttendanceStatus @default(CHECKED_IN)
+  checkInAt         DateTime         @default(now()) @db.Timestamptz(6)
+  checkOutAt        DateTime?        @db.Timestamptz(6)
+  notes             String?          @db.VarChar(255)
+
+  tenant      Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch      Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  member      Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  checkedInBy User?  @relation(fields: [checkedInByUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, branchId, checkInAt])
+  @@index([tenantId, memberId, status])
+  @@map("attendance_logs")
+}
+
+// ==========================================
+// E. BILLING, INVOICES & PAYMENTS
+// ==========================================
+
+model Invoice {
+  id             String        @id @default(uuid()) @db.Uuid
+  tenantId       String        @db.Uuid
+  branchId       String        @db.Uuid
+  memberId       String        @db.Uuid
+  subscriptionId String?       @db.Uuid
+  invoiceNumber  String        @db.VarChar(60)
+  description    String        @db.VarChar(255)
+  subtotal       Decimal       @db.Decimal(12, 2)
+  taxAmount      Decimal       @default(0) @db.Decimal(12, 2)
+  totalAmount    Decimal       @db.Decimal(12, 2)
+  paidAmount     Decimal       @default(0) @db.Decimal(12, 2)
+  status         InvoiceStatus @default(PENDING)
+  dueDate        DateTime      @db.Timestamptz(6)
+  paidAt         DateTime?     @db.Timestamptz(6)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(6)
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch       Branch              @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  member       Member              @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  subscription MemberSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  payments     Payment[]
+
+  @@unique([tenantId, invoiceNumber])
+  @@index([tenantId, memberId, status])
+  @@index([tenantId, status, createdAt])
+  @@map("invoices")
+}
+
+model Payment {
+  id               String        @id @default(uuid()) @db.Uuid
+  tenantId         String        @db.Uuid
+  branchId         String        @db.Uuid
+  invoiceId        String        @db.Uuid
+  memberId         String        @db.Uuid
+  recordedByUserId String?       @db.Uuid
+  amount           Decimal       @db.Decimal(12, 2)
+  method           PaymentMethod
+  status           PaymentStatus @default(PAID)
+  referenceNumber  String?       @db.VarChar(120)
+  idempotencyKey   String?       @db.VarChar(120)
+  paidAt           DateTime      @default(now()) @db.Timestamptz(6)
+  refundedAt       DateTime?     @db.Timestamptz(6)
+  notes            String?       @db.VarChar(255)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(6)
+
+  tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch     Branch  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  invoice    Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  member     Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  recordedBy User?   @relation(fields: [recordedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, invoiceId])
+  @@index([tenantId, memberId, createdAt])
+  @@map("payments")
+}
+

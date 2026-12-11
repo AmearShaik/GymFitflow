@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root {
+  /* Light Theme Tokens (used when .light class is active on html/dashboard) */
+  --bg-primary: #F7F9F8;
+  --bg-secondary: #EEF2EF;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F3F6F4;
+  --accent-primary: #B7F34A;
+  --accent-secondary: #8DDC43;
+  --accent-text: #3B730A;
+  --text-main: #0F1714;
+  --text-secondary: #536159;
+  --border-color: #DCE3DE;
+  --status-success: #22A85C;
+  --status-warning: #D99B1E;
+  --status-error: #DC4B4B;
+  --status-info: #2F7DE1;
+}
+
+.dark {
+  /* FitFlow Core Dark Theme Tokens */
+  --bg-primary: #0B0F0E;
+  --bg-secondary: #111816;
+  --bg-card: #17201C;
+  --bg-elevated: #1E2924;
+  --accent-primary: #B7F34A;
+  --accent-secondary: #8DDC43;
+  --accent-text: #B7F34A;
+  --text-main: #F8FAF7;
+  --text-secondary: #A6B0A8;
+  --border-color: #29352E;
+  --status-success: #39C977;
+  --status-warning: #F5B942;
+  --status-error: #F06464;
+  --status-info: #65A8FF;
+}
+
+@theme inline {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-card: var(--bg-card);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-accent: var(--accent-primary);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-text: var(--accent-text);
+  --color-text-main: var(--text-main);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border-color);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-error: var(--status-error);
+  --color-info: var(--status-info);
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(166, 176, 168, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(183, 243, 74, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
