@@ -108,39 +108,111 @@ const PLACEHOLDER_TESTIMONIALS = [
   },
 ];
 
+const HERO_GYM_TELEMETRY = [
+  {
+    id: "all",
+    label: "All Partner Gyms",
+    title: "FitFlow Multi-Gym Cloud • Live Platform Telemetry",
+    subtitle: "212+ Partner Gyms (Illustrative) • Multi-Branch & Multi-City • INR (₹)",
+    members: "14,280",
+    membersDelta: "Across all gyms",
+    liveFloor: "1,240 Inside",
+    flow: "₹48.6L",
+  },
+  {
+    id: "vajra",
+    label: "Vajra Fitness",
+    title: "Vajra Fitness Club • Bengaluru (Sample Tenant)",
+    subtitle: "Indiranagar (84/180) • Koramangala (52/140) • INR (₹)",
+    members: "1,840",
+    membersDelta: "+14% QoQ demo",
+    liveFloor: "136 Inside",
+    flow: "₹8.45L",
+  },
+  {
+    id: "prana",
+    label: "Prana Studio",
+    title: "Prana Wellness Studio • Mumbai (Sample Tenant)",
+    subtitle: "Bandra West (48/100) • Powai Hub (39/90) • INR (₹)",
+    members: "920",
+    membersDelta: "+11% QoQ demo",
+    liveFloor: "87 Inside",
+    flow: "₹4.80L",
+  },
+  {
+    id: "shakti",
+    label: "Shakti Chain",
+    title: "Shakti Strength Collective • NCR (Sample Tenant)",
+    subtitle: "12 Branches Active • Enterprise Multi-City • INR (₹)",
+    members: "7,450",
+    membersDelta: "+18% QoQ demo",
+    liveFloor: "612 Inside",
+    flow: "₹22.4L",
+  },
+];
+
 export function LandingPageClient() {
   const [yearlyBilling, setYearlyBilling] = useState(true);
+  const [selectedPlanId, setSelectedPlanId] = useState<string>("plan-growth");
+  const [selectedHeroGymId, setSelectedHeroGymId] = useState<string>("all");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const activeHeroGym =
+    HERO_GYM_TELEMETRY.find((gym) => gym.id === selectedHeroGymId) ?? HERO_GYM_TELEMETRY[0];
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)]">
       <PublicNavbar />
 
       <main className="flex-1">
-        {/* HERO SECTION */}
-        <section className="relative overflow-hidden border-b border-[var(--border-color)]">
-          {/* Subtle lime radial glow */}
+        {/* HERO SECTION — Full-Screen Transparent-Blended Editorial Canvas */}
+        <section className="relative overflow-hidden border-b border-[var(--border-color)] min-h-[calc(100vh-4rem)] flex items-center">
+          {/* Full-screen background gym imagery with boosted brightness and smooth left-edge transparency */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[760px] rounded-full bg-[#B7F34A]/10 blur-[130px]"
-          />
+            className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+          >
+            <div
+              className="absolute inset-0"
+              style={{
+                maskImage: "linear-gradient(to right, transparent 10%, rgba(0,0,0,0.45) 34%, black 55%)",
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent 10%, rgba(0,0,0,0.45) 34%, black 55%)",
+              }}
+            >
+              <Image
+                src="/images/hero-gym.jpg"
+                alt=""
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-[72%_20%] brightness-125 contrast-110 saturate-110 opacity-95 dark:brightness-110 dark:contrast-105 dark:opacity-85 scale-[1.01]"
+              />
+            </div>
+            {/* Clean left-only readability gradient (no milky haze over athletes) */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-primary)] from-[24%] via-[var(--bg-primary)]/75 via-[44%] to-transparent" />
+            {/* Subtle bottom edge blend only */}
+            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[var(--bg-primary)]/85 to-transparent" />
+            {/* Subtle brand lime ambient glow */}
+            <div className="absolute -top-28 right-1/4 h-[360px] w-[480px] rounded-full bg-[#B7F34A]/15 blur-[110px]" />
+          </div>
 
-          <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-            <div className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+            <div className="grid items-end gap-10 lg:grid-cols-12">
+              {/* Left Column — High-Contrast Hero Copy & Role Portals */}
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45 }}
-                className="lg:col-span-6 space-y-6"
+                className="lg:col-span-6 space-y-5 self-center"
               >
-                <Badge variant="lime" className="px-3 py-1">
+                <Badge variant="lime" className="px-3 py-1 backdrop-blur-md">
                   <Sparkles className="h-3.5 w-3.5" />
                   Your Gym. Your Fitness. Your Flow.
                 </Badge>
 
-                <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight leading-[1.08] text-[var(--text-main)]">
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight leading-[1.08] text-[var(--text-main)]">
                   Transform Your Gym Into a{" "}
-                  <span className="text-[#B7F34A]">Smarter Fitness Experience.</span>
+                  <span className="text-[var(--accent-text)]">Smarter Fitness Experience.</span>
                 </h1>
 
                 <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">
@@ -148,7 +220,7 @@ export function LandingPageClient() {
                   member with one powerful fitness platform.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <Link href="/register">
                     <Button size="lg">
                       Start Your Journey
@@ -156,84 +228,143 @@ export function LandingPageClient() {
                     </Button>
                   </Link>
                   <Link href="#features">
-                    <Button variant="outline" size="lg">
-                      <PlayCircle className="h-4 w-4 text-[#B7F34A]" />
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="bg-[var(--bg-card)]/75 backdrop-blur-md"
+                    >
+                      <PlayCircle className="h-4 w-4 text-[var(--accent-text)]" />
                       Explore Features
                     </Button>
                   </Link>
                 </div>
 
                 {/* Quick workspace shortcuts */}
-                <div className="pt-4 border-t border-[var(--border-color)]">
+                <div className="pt-4 border-t border-[var(--border-color)]/80">
                   <p className="text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-2.5">
                     Sign in to role-authorized workspaces
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Link href="/login?portal=gym_owner">
-                      <Button variant="secondary" size="sm">Gym Owner Portal</Button>
+                      <Button variant="secondary" size="sm" className="bg-[var(--bg-card)]/85 backdrop-blur-md">
+                        Gym Owner Portal
+                      </Button>
                     </Link>
                     <Link href="/login?portal=reception">
-                      <Button variant="secondary" size="sm">Reception Desk</Button>
+                      <Button variant="secondary" size="sm" className="bg-[var(--bg-card)]/85 backdrop-blur-md">
+                        Reception Desk
+                      </Button>
                     </Link>
                     <Link href="/login?portal=trainer">
-                      <Button variant="secondary" size="sm">Trainer Portal</Button>
+                      <Button variant="secondary" size="sm" className="bg-[var(--bg-card)]/85 backdrop-blur-md">
+                        Trainer Portal
+                      </Button>
                     </Link>
                     <Link href="/login?portal=member">
-                      <Button variant="secondary" size="sm">Member Portal</Button>
+                      <Button variant="secondary" size="sm" className="bg-[var(--bg-card)]/85 backdrop-blur-md">
+                        Member Portal
+                      </Button>
                     </Link>
                     <Link href="/login?portal=super_admin">
-                      <Button variant="secondary" size="sm">Super Admin SaaS</Button>
+                      <Button variant="secondary" size="sm" className="bg-[var(--bg-card)]/85 backdrop-blur-md">
+                        Super Admin SaaS
+                      </Button>
                     </Link>
                   </div>
                 </div>
               </motion.div>
 
-              {/* Hero Visual */}
+              {/* Right Column — Streamlined Bottom-Anchored Glass Telemetry HUD (leaves upper/mid athlete photo completely clear) */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                className="lg:col-span-6 relative"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.12 }}
+                className="lg:col-span-6 flex flex-col justify-end lg:pt-44 gap-3"
               >
-                <div className="relative overflow-hidden rounded-3xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xl">
-                  <div className="relative aspect-[16/11] w-full">
-                    <Image
-                      src="/images/hero-gym.jpg"
-                      alt="Athletes training inside a modern luxury dark-toned gym studio"
-                      fill
-                      priority
-                      className="object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F0E] via-[#0B0F0E]/35 to-transparent" />
+                {/* Compact Multi-Gym Glass Telemetry Dock */}
+                <div className="rounded-2xl border border-[var(--border-color)]/80 bg-[var(--bg-card)]/82 backdrop-blur-xl p-4 shadow-2xl space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#39C977] animate-pulse shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold text-[var(--text-main)]">
+                          {activeHeroGym.title}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)]">
+                          {activeHeroGym.subtitle}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge variant="lime">All Gyms SaaS</Badge>
                   </div>
 
-                  {/* Floating dashboard preview strip */}
-                  <div className="absolute bottom-4 left-4 right-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <div className="rounded-2xl border border-white/10 bg-[#0B0F0E]/85 backdrop-blur-md p-3.5 text-[#F8FAF7]">
+                  {/* Interactive Partner Gym Switcher */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {HERO_GYM_TELEMETRY.map((gym) => {
+                      const active = gym.id === activeHeroGym.id;
+                      return (
+                        <button
+                          key={gym.id}
+                          type="button"
+                          onClick={() => setSelectedHeroGymId(gym.id)}
+                          className={cn(
+                            "rounded-full px-2.5 py-1 text-[10px] font-semibold transition-all cursor-pointer border",
+                            active
+                              ? "bg-[#B7F34A] text-[#0B0F0E] border-[#B7F34A] shadow-sm"
+                              : "bg-[var(--bg-secondary)]/80 text-[var(--text-secondary)] border-[var(--border-color)] hover:text-[var(--text-main)]"
+                          )}
+                        >
+                          {gym.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Mini visual occupancy & revenue bar */}
+                  <div className="grid grid-cols-3 gap-2.5 pt-0.5">
+                    <div className="rounded-xl border border-[var(--border-color)]/70 bg-[var(--bg-secondary)]/75 px-3 py-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] text-[#A6B0A8]">Active Members</span>
-                        <Users className="h-3.5 w-3.5 text-[#B7F34A]" />
+                        <span className="text-[10px] font-medium text-[var(--text-secondary)]">
+                          Active Members
+                        </span>
+                        <Users className="h-3.5 w-3.5 text-[var(--accent-text)]" />
                       </div>
-                      <p className="mt-1 text-lg font-bold">1,840</p>
-                      <span className="text-[10px] text-[#39C977]">Illustrative club demo</span>
+                      <p className="mt-0.5 text-base sm:text-lg font-extrabold text-[var(--text-main)]">
+                        {activeHeroGym.members}
+                      </p>
+                      <span className="text-[10px] text-[var(--status-success)] font-medium">
+                        {activeHeroGym.membersDelta}
+                      </span>
                     </div>
 
-                    <div className="rounded-2xl border border-white/10 bg-[#0B0F0E]/85 backdrop-blur-md p-3.5 text-[#F8FAF7]">
+                    <div className="rounded-xl border border-[var(--border-color)]/70 bg-[var(--bg-secondary)]/75 px-3 py-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] text-[#A6B0A8]">Live Occupancy</span>
-                        <QrCode className="h-3.5 w-3.5 text-[#B7F34A]" />
+                        <span className="text-[10px] font-medium text-[var(--text-secondary)]">
+                          Live Floor
+                        </span>
+                        <QrCode className="h-3.5 w-3.5 text-[var(--accent-text)]" />
                       </div>
-                      <p className="mt-1 text-lg font-bold">84 Inside</p>
-                      <span className="text-[10px] text-[#B7F34A]">QR + Gate Ready</span>
+                      <p className="mt-0.5 text-base sm:text-lg font-extrabold text-[var(--text-main)]">
+                        {activeHeroGym.liveFloor}
+                      </p>
+                      <span className="text-[10px] text-[var(--accent-text)] font-medium">
+                        QR + Gate Sync
+                      </span>
                     </div>
 
-                    <div className="hidden sm:block rounded-2xl border border-white/10 bg-[#0B0F0E]/85 backdrop-blur-md p-3.5 text-[#F8FAF7]">
+                    <div className="rounded-xl border border-[var(--border-color)]/70 bg-[var(--bg-secondary)]/75 px-3 py-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] text-[#A6B0A8]">Monthly Flow</span>
-                        <TrendingUp className="h-3.5 w-3.5 text-[#39C977]" />
+                        <span className="text-[10px] font-medium text-[var(--text-secondary)]">
+                          Monthly Flow
+                        </span>
+                        <TrendingUp className="h-3.5 w-3.5 text-[var(--status-success)]" />
                       </div>
-                      <p className="mt-1 text-lg font-bold">₹8.45L</p>
-                      <span className="text-[10px] text-[#A6B0A8]">Sample revenue view</span>
+                      <p className="mt-0.5 text-base sm:text-lg font-extrabold text-[var(--text-main)]">
+                        {activeHeroGym.flow}
+                      </p>
+                      <span className="text-[10px] text-[var(--text-secondary)]">
+                        UPI & GST Ready
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -330,7 +461,7 @@ export function LandingPageClient() {
                   Command your entire gym floor with clarity.
                 </h2>
               </div>
-              <Link href="/dashboard/gym-owner">
+              <Link href="/login?portal=gym_owner">
                 <Button variant="outline">
                   Open Full Owner Dashboard
                   <ArrowRight className="h-4 w-4" />
@@ -354,16 +485,19 @@ export function LandingPageClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Gym Owners */}
             <Card className="overflow-hidden flex flex-col">
-              <div className="relative h-52 w-full">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <Image
                   src="/images/gym-interior.jpg"
                   alt="Modern luxury commercial gym interior"
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-card)] via-black/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F0E]/80 via-[#0B0F0E]/15 to-transparent" />
                 <div className="absolute bottom-4 left-5">
-                  <Badge variant="lime">For Gym Owners</Badge>
+                  <Badge variant="lime" className="bg-[#0B0F0E]/85 text-[#B7F34A] border-[#B7F34A]/45 backdrop-blur-md">
+                    For Gym Owners
+                  </Badge>
                 </div>
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -374,7 +508,7 @@ export function LandingPageClient() {
                   <ul className="mt-3 grid grid-cols-2 gap-2 text-xs text-[var(--text-secondary)]">
                     {["Member management", "Revenue analytics", "Membership renewals", "Branch management", "Staff management"].map((i) => (
                       <li key={i} className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 text-[#B7F34A]" />
+                        <Check className="h-3.5 w-3.5 text-[var(--accent-text)]" />
                         <span>{i}</span>
                       </li>
                     ))}
@@ -390,16 +524,19 @@ export function LandingPageClient() {
 
             {/* Receptionists */}
             <Card className="overflow-hidden flex flex-col">
-              <div className="relative h-52 w-full">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <Image
                   src="/images/group-fitness.jpg"
                   alt="Energetic boutique group fitness studio"
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-[50%_15%]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-card)] via-black/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F0E]/80 via-[#0B0F0E]/15 to-transparent" />
                 <div className="absolute bottom-4 left-5">
-                  <Badge variant="lime">For Receptionists</Badge>
+                  <Badge variant="lime" className="bg-[#0B0F0E]/85 text-[#B7F34A] border-[#B7F34A]/45 backdrop-blur-md">
+                    For Receptionists
+                  </Badge>
                 </div>
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -410,7 +547,7 @@ export function LandingPageClient() {
                   <ul className="mt-3 grid grid-cols-2 gap-2 text-xs text-[var(--text-secondary)]">
                     {["Fast registration", "QR scanning", "Payments", "Renewals", "Attendance"].map((i) => (
                       <li key={i} className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 text-[#B7F34A]" />
+                        <Check className="h-3.5 w-3.5 text-[var(--accent-text)]" />
                         <span>{i}</span>
                       </li>
                     ))}
@@ -426,16 +563,19 @@ export function LandingPageClient() {
 
             {/* Trainers */}
             <Card className="overflow-hidden flex flex-col">
-              <div className="relative h-52 w-full">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <Image
                   src="/images/personal-trainer.jpg"
                   alt="Personal trainer coaching an athlete with a tablet"
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-[50%_10%]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-card)] via-black/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F0E]/80 via-[#0B0F0E]/15 to-transparent" />
                 <div className="absolute bottom-4 left-5">
-                  <Badge variant="lime">For Trainers</Badge>
+                  <Badge variant="lime" className="bg-[#0B0F0E]/85 text-[#B7F34A] border-[#B7F34A]/45 backdrop-blur-md">
+                    For Trainers
+                  </Badge>
                 </div>
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -446,7 +586,7 @@ export function LandingPageClient() {
                   <ul className="mt-3 grid grid-cols-2 gap-2 text-xs text-[var(--text-secondary)]">
                     {["Workout plans", "Diet plans", "Client progress", "PT sessions", "Trainer schedules"].map((i) => (
                       <li key={i} className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 text-[#B7F34A]" />
+                        <Check className="h-3.5 w-3.5 text-[var(--accent-text)]" />
                         <span>{i}</span>
                       </li>
                     ))}
@@ -467,16 +607,19 @@ export function LandingPageClient() {
 
             {/* Members */}
             <Card id="members" className="overflow-hidden flex flex-col">
-              <div className="relative h-52 w-full">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <Image
                   src="/images/hero-gym.jpg"
                   alt="Athletes training in modern fitness club"
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-[50%_12%]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-card)] via-black/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F0E]/80 via-[#0B0F0E]/15 to-transparent" />
                 <div className="absolute bottom-4 left-5">
-                  <Badge variant="lime">For Members</Badge>
+                  <Badge variant="lime" className="bg-[#0B0F0E]/85 text-[#B7F34A] border-[#B7F34A]/45 backdrop-blur-md">
+                    For Members
+                  </Badge>
                 </div>
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -588,18 +731,36 @@ export function LandingPageClient() {
             <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
               {SAAS_PLANS.map((plan) => {
                 const price = yearlyBilling ? plan.yearlyPrice : plan.monthlyPrice;
+                const isSelected = selectedPlanId === plan.id;
                 return (
                   <Card
                     key={plan.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedPlanId(plan.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedPlanId(plan.id);
+                      }
+                    }}
                     className={cn(
-                      "p-6 flex flex-col justify-between",
-                      plan.recommended && "border-[#B7F34A] ring-1 ring-[#B7F34A]/40 shadow-xl shadow-[#B7F34A]/5"
+                      "p-6 flex flex-col justify-between cursor-pointer transition-all duration-200",
+                      isSelected
+                        ? "border-[#B7F34A] ring-2 ring-[#B7F34A]/50 shadow-xl shadow-[#B7F34A]/10 bg-[var(--bg-card)]"
+                        : "hover:border-[#B7F34A]/45"
                     )}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-lg font-bold text-[var(--text-main)]">{plan.name}</h3>
-                        {plan.recommended && <Badge variant="lime">Recommended</Badge>}
+                        {isSelected ? (
+                          <Badge variant="lime" className="bg-[#B7F34A] text-[#0B0F0E] border-[#B7F34A]">
+                            Selected
+                          </Badge>
+                        ) : (
+                          plan.recommended && <Badge variant="lime">Recommended</Badge>
+                        )}
                       </div>
                       <p className="mt-1.5 text-xs text-[var(--text-secondary)] min-h-[2.25rem]">
                         {plan.tagline}
@@ -616,16 +777,23 @@ export function LandingPageClient() {
                       <ul className="mt-5 space-y-2.5 border-t border-[var(--border-color)] pt-4">
                         {plan.features.map((feat) => (
                           <li key={feat} className="flex items-start gap-2 text-xs text-[var(--text-secondary)]">
-                            <Check className="h-3.5 w-3.5 text-[#B7F34A] shrink-0 mt-0.5" />
+                            <Check className="h-3.5 w-3.5 text-[var(--accent-text)] shrink-0 mt-0.5" />
                             <span>{feat}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <Link href="/register" className="mt-6 block">
-                      <Button variant={plan.recommended ? "primary" : "outline"} className="w-full">
-                        Get Started
+                    <Link
+                      href="/register"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedPlanId(plan.id);
+                      }}
+                      className="mt-6 block"
+                    >
+                      <Button variant={isSelected ? "primary" : "outline"} className="w-full">
+                        {isSelected ? `Get Started • ${plan.name}` : "Get Started"}
                       </Button>
                     </Link>
                   </Card>

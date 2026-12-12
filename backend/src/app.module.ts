@@ -19,6 +19,7 @@ import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { MembersModule } from './members/members.module';
 import { MembershipPlansModule } from './membership-plans/membership-plans.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { PlatformModule } from './platform/platform.module';
 import { RedisModule } from './redis/redis.module';
 import { ReportsModule } from './reports/reports.module';
@@ -88,6 +89,7 @@ import { TenantsModule } from './tenants/tenants.module';
     MembersModule,
     AttendanceModule,
     BillingModule,
+    NotificationsModule,
     ReportsModule,
   ],
   providers: [

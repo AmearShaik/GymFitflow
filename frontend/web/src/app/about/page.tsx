@@ -22,7 +22,7 @@ export default function AboutPage() {
               scripts, and coaching PDFs, owners, front-desk staff, trainers, and members share one
               cohesive design system.
             </p>
-            <Link href="/dashboard/gym-owner" className="inline-block pt-2">
+            <Link href="/login?portal=gym_owner" className="inline-block pt-2">
               <Button>
                 Explore Live Workspace <ArrowRight className="h-4 w-4" />
               </Button>
@@ -35,6 +35,7 @@ export default function AboutPage() {
                 src="/images/gym-interior.jpg"
                 alt="FitFlow partner gym architectural interior"
                 fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
             </div>

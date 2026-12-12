@@ -6,11 +6,13 @@ export function FitFlowLogo({
   href = "/",
   size = "md",
   showTagline = false,
+  forceLightText = false,
   className,
 }: {
   href?: string;
   size?: "sm" | "md" | "lg";
   showTagline?: boolean;
+  forceLightText?: boolean;
   className?: string;
 }) {
   const iconBox =
@@ -42,11 +44,22 @@ export function FitFlowLogo({
         </svg>
       </div>
       <div className="flex flex-col leading-none">
-        <span className={cn("font-bold tracking-tight text-[var(--text-main)]", textSize)}>
+        <span
+          className={cn(
+            "font-bold tracking-tight",
+            forceLightText ? "text-[#F8FAF7]" : "text-[var(--text-main)]",
+            textSize
+          )}
+        >
           Fit<span className="text-[#B7F34A]">Flow</span>
         </span>
         {showTagline && (
-          <span className="text-[10px] font-medium tracking-wide text-[var(--text-secondary)] mt-0.5">
+          <span
+            className={cn(
+              "text-[10px] font-medium tracking-wide mt-0.5",
+              forceLightText ? "text-[#D4DCD6]" : "text-[var(--text-secondary)]"
+            )}
+          >
             Your Gym. Your Fitness. Your Flow.
           </span>
         )}

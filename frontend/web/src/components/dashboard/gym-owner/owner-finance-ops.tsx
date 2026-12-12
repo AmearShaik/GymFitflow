@@ -136,7 +136,10 @@ export function OwnerFinanceOps({
   const [eqImage, setEqImage] = useState("/images/equipment/power-rack.jpg");
 
   const [automations, setAutomations] = useState([
-    { id: "au-1", title: "5-Day Membership Expiry Reminder", channel: "WhatsApp + Push", active: true },
+    { id: "au-7d", title: "1 Week (-7d) Payment Due & Renewal Alert", channel: "WhatsApp + SMS (+91 Mobile)", active: true },
+    { id: "au-3d", title: "3 Days (-3d) Membership Payment Reminder", channel: "WhatsApp + SMS (+91 Mobile)", active: true },
+    { id: "au-2d", title: "2 Days (-2d) Pre-Expiry Urgency Alert", channel: "WhatsApp + SMS (+91 Mobile)", active: true },
+    { id: "au-1d", title: "1 Day (-1d) Final Payment Alert Before Gate Lock", channel: "WhatsApp + SMS + Push", active: true },
     { id: "au-2", title: "Missed Class Follow-Up Nudge", channel: "Mobile Push", active: true },
     { id: "au-3", title: "7-Day Inactive Member Check-In", channel: "Trainer Alert", active: false },
   ]);

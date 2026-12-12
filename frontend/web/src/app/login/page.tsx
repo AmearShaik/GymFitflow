@@ -116,6 +116,7 @@ const ROLE_VISUALS: Record<
   {
     heroImage: string;
     heroAlt: string;
+    objectPosition: string;
     pill: string;
     headline: string;
     description: string;
@@ -126,6 +127,7 @@ const ROLE_VISUALS: Record<
   gym_owner: {
     heroImage: "/images/gym-interior.jpg",
     heroAlt: "Modern commercial gym interior managed by FitFlow",
+    objectPosition: "object-center",
     pill: "Club Leadership • Multi-Branch Control",
     headline: "Build the fitness empire your city trusts.",
     description:
@@ -140,6 +142,7 @@ const ROLE_VISUALS: Record<
   reception: {
     heroImage: "/images/group-fitness.jpg",
     heroAlt: "Energetic fitness club floor and reception check-in",
+    objectPosition: "object-[50%_18%]",
     pill: "Front Desk • First Impression Champions",
     headline: "Turn every walk-in into a lifelong member.",
     description:
@@ -154,6 +157,7 @@ const ROLE_VISUALS: Record<
   trainer: {
     heroImage: "/images/personal-trainer.jpg",
     heroAlt: "Personal fitness coach guiding an athlete with workout tracking",
+    objectPosition: "object-[50%_12%]",
     pill: "Elite Coaching • Transform Lives Daily",
     headline: "Stronger habits. Stronger athletes. Your coaching edge.",
     description:
@@ -168,6 +172,7 @@ const ROLE_VISUALS: Record<
   member: {
     heroImage: "/images/hero-gym.jpg",
     heroAlt: "Athletes training hard inside a luxury dark fitness studio",
+    objectPosition: "object-[55%_15%]",
     pill: "Member Journey • Every Rep Counts",
     headline: "Discipline today builds the strength of tomorrow.",
     description:
@@ -182,6 +187,7 @@ const ROLE_VISUALS: Record<
   super_admin: {
     heroImage: "/images/equipment/power-rack.jpg",
     heroAlt: "Industrial commercial gym equipment representing SaaS platform scale",
+    objectPosition: "object-center",
     pill: "Platform Operations • Nationwide Scale",
     headline: "Powering India’s fastest-growing fitness clubs.",
     description:
@@ -431,82 +437,97 @@ export default function LoginPage() {
       />
 
       <div className="relative z-10 w-full max-w-6xl rounded-3xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xl overflow-hidden grid lg:grid-cols-12">
-        {/* LEFT VISUAL PANEL — Dynamic Per-Role Gym Imagery & Motivation */}
+        {/* LEFT VISUAL PANEL — Crisp Unobstructed Upper Gym Photography + Bottom Editorial Dock */}
         <div
           key={selectedPortal}
-          className="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-7 text-[#F8FAF7] min-h-[600px]"
+          className="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-7 text-[#F8FAF7] min-h-[650px] overflow-hidden bg-[#0B0F0E]"
         >
           <Image
             src={activeVisual.heroImage}
             alt={activeVisual.heroAlt}
             fill
             priority
-            className="object-cover transition-all duration-500"
+            quality={90}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className={cn(
+              "object-cover brightness-125 contrast-110 saturate-110 transition-all duration-500",
+              activeVisual.objectPosition
+            )}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F0E] via-[#0B0F0E]/68 to-[#0B0F0E]/82" />
+          {/* Subtle top header readability vignette leaving upper/middle 45% clear and vivid */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0B0F0E]/70 via-[#0B0F0E]/25 to-transparent" />
+          {/* Smooth lower editorial gradient for crisp text legibility */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0F0E] via-[#0B0F0E]/70 via-[42%] to-transparent" />
 
           {/* Top Bar on Photo */}
           <div className="relative z-10 flex items-center justify-between">
-            <FitFlowLogo href="/" size="md" />
-            <Badge variant="lime">{activeCfg.shortLabel} View • INR (₹)</Badge>
+            <FitFlowLogo href="/" size="md" forceLightText />
+            <Badge
+              variant="lime"
+              className="bg-[#0B0F0E]/80 text-[#B7F34A] border-[#B7F34A]/50 backdrop-blur-md"
+            >
+              {activeCfg.shortLabel} View • INR (₹)
+            </Badge>
           </div>
 
-          {/* Center Motivational Copy + Role Collage */}
-          <div className="relative z-10 space-y-4 my-auto py-4 animate-in fade-in duration-300">
-            <div className="space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#B7F34A]/35 bg-[#B7F34A]/15 px-3 py-1 text-xs font-semibold text-[#B7F34A]">
+          {/* Lower Motivational Copy + Role Collage (anchored down to reveal clear photo above) */}
+          <div className="relative z-10 space-y-3.5 mt-auto pt-28 animate-in fade-in duration-300">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#B7F34A]/45 bg-[#0B0F0E]/75 backdrop-blur-md px-3 py-1 text-xs font-semibold text-[#B7F34A]">
                 <Sparkles className="h-3.5 w-3.5" /> {activeVisual.pill}
               </div>
-              <h2 className="text-3xl font-extrabold leading-tight tracking-tight">
+              <h2 className="text-[1.7rem] font-extrabold leading-tight tracking-tight drop-shadow-sm">
                 {activeVisual.headline}
               </h2>
-              <p className="text-sm text-[#A6B0A8] max-w-md leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#D4DCD6] max-w-md leading-relaxed">
                 {activeVisual.description}
               </p>
-              <p className="text-xs italic text-[#B7F34A]/95 border-l-2 border-[#B7F34A] pl-3 py-0.5">
+              <p className="text-xs italic text-[#B7F34A] border-l-2 border-[#B7F34A] pl-3 py-0.5">
                 {activeVisual.quote}
               </p>
             </div>
 
             {/* 3 Role-Specific Feature Photo Thumbnails */}
-            <div className="grid grid-cols-3 gap-3 pt-1">
+            <div className="grid grid-cols-3 gap-2.5 pt-1">
               {activeVisual.highlights.map((item) => (
                 <div
                   key={item.title}
-                  className="group relative overflow-hidden rounded-2xl border border-white/15 bg-[#111816]/80 backdrop-blur-md"
+                  className="group relative overflow-hidden rounded-2xl border border-white/20 bg-[#111816]/85 backdrop-blur-md shadow-lg"
                 >
-                  <div className="relative h-24 w-full">
+                  <div className="relative h-20 w-full">
                     <Image
                       src={item.image}
                       alt={item.title}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      sizes="180px"
+                      quality={85}
+                      className="object-cover brightness-110 group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                     <div className="absolute bottom-2 left-2.5 right-2">
-                      <p className="text-[11px] font-bold leading-tight truncate">{item.title}</p>
+                      <p className="text-[11px] font-bold leading-tight truncate text-white">{item.title}</p>
                       <p className="text-[9px] text-[#B7F34A] truncate">{item.subtitle}</p>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
 
-          {/* Bottom Strip */}
-          <div className="relative z-10 flex items-center justify-between rounded-2xl border border-white/10 bg-[#0B0F0E]/80 backdrop-blur-md px-4 py-3 text-xs">
-            <div className="flex items-center gap-2.5">
-              <QrCode className="h-4 w-4 text-[#B7F34A]" />
-              <span className="text-[#A6B0A8]">
-                {activeCfg.label} • <span className="text-[#F8FAF7] font-medium">Vajra Fitness Club</span>
-              </span>
+            {/* Bottom Strip */}
+            <div className="flex items-center justify-between rounded-2xl border border-white/15 bg-[#0B0F0E]/80 backdrop-blur-md px-4 py-2.5 text-xs">
+              <div className="flex items-center gap-2.5">
+                <QrCode className="h-4 w-4 text-[#B7F34A]" />
+                <span className="text-[#C7D0C9]">
+                  {activeCfg.label} • <span className="text-[#F8FAF7] font-medium">All Partner Gyms</span>
+                </span>
+              </div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 font-semibold text-[#B7F34A] hover:underline"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Home
+              </Link>
             </div>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 font-semibold text-[#B7F34A] hover:underline"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Home
-            </Link>
           </div>
         </div>
 

@@ -136,8 +136,8 @@ export function MobileShowcase() {
                     </div>
                     <div className="rounded-xl bg-[#17201C] border border-[#29352E] p-3 flex items-center justify-between">
                       <div>
-                        <p className="text-xs font-semibold">Indiranagar Occupancy</p>
-                        <p className="text-[11px] text-[#A6B0A8]">84 / 180 • Comfortable</p>
+                        <p className="text-xs font-semibold">Partner Gym Occupancy</p>
+                        <p className="text-[11px] text-[#A6B0A8]">Any FitFlow Club • Comfortable</p>
                       </div>
                       <span className="text-sm font-bold text-[#B7F34A]">47%</span>
                     </div>
@@ -157,7 +157,7 @@ export function MobileShowcase() {
                       <p className="mt-5 text-lg font-extrabold">Aarav Mehta</p>
                       <p className="text-xs font-medium opacity-80">ID: FF-1042 • All-Access Elite</p>
                       <div className="mt-4 flex items-center justify-between border-t border-[#0B0F0E]/15 pt-2.5 text-[11px] font-semibold">
-                        <span>Indiranagar Flagship</span>
+                        <span>Any Partner Gym Pass</span>
                         <span>Valid thru Jan 2027</span>
                       </div>
                     </div>

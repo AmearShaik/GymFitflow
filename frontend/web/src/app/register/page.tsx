@@ -93,6 +93,7 @@ const REGISTER_ROLE_VISUALS: Record<
   RoleKey,
   {
     heroImage: string;
+    objectPosition: string;
     pill: string;
     headline: string;
     quote: string;
@@ -101,6 +102,7 @@ const REGISTER_ROLE_VISUALS: Record<
 > = {
   gym_owner: {
     heroImage: "/images/gym-interior.jpg",
+    objectPosition: "object-center",
     pill: "Club Founder Onboarding",
     headline: "Build a club members are proud to walk into.",
     quote: "“Manage multi-branch revenue, GST invoices, and team performance with clarity.”",
@@ -112,6 +114,7 @@ const REGISTER_ROLE_VISUALS: Record<
   },
   member: {
     heroImage: "/images/hero-gym.jpg",
+    objectPosition: "object-[55%_15%]",
     pill: "Athlete Membership Enrollment",
     headline: "Your strongest version starts on day one.",
     quote: "“Consistency beats intensity — track every workout, meal, and streak in one place.”",
@@ -123,6 +126,7 @@ const REGISTER_ROLE_VISUALS: Record<
   },
   trainer: {
     heroImage: "/images/personal-trainer.jpg",
+    objectPosition: "object-[50%_12%]",
     pill: "Coach Onboarding • Inspire Results",
     headline: "Coach smarter, transform more members.",
     quote: "“Great coaches build discipline, track every rep, and celebrate every milestone.”",
@@ -134,6 +138,7 @@ const REGISTER_ROLE_VISUALS: Record<
   },
   reception: {
     heroImage: "/images/group-fitness.jpg",
+    objectPosition: "object-[50%_18%]",
     pill: "Front Desk Excellence",
     headline: "Fast check-ins. Warm welcomes. Zero queues.",
     quote: "“Every smooth member greeting builds loyalty across the whole club.”",
@@ -145,6 +150,7 @@ const REGISTER_ROLE_VISUALS: Record<
   },
   super_admin: {
     heroImage: "/images/equipment/power-rack.jpg",
+    objectPosition: "object-center",
     pill: "SaaS Platform Operations",
     headline: "Scale fitness networks with enterprise control.",
     quote: "“One multi-tenant core empowering independent gym businesses across India.”",
@@ -307,62 +313,75 @@ export default function RegisterPage() {
         {/* LEFT VISUAL SHOWCASE — Dynamic Per Selected Role */}
         <div
           key={selectedRole}
-          className="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-7 text-[#F8FAF7] min-h-[600px]"
+          className="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-7 text-[#F8FAF7] min-h-[640px] overflow-hidden bg-[#0B0F0E]"
         >
           <Image
             src={activeVisual.heroImage}
             alt={activeRoleCfg.title}
             fill
             priority
-            className="object-cover transition-all duration-500"
+            quality={90}
+            sizes="(max-width: 1024px) 100vw, 45vw"
+            className={cn(
+              "object-cover brightness-125 contrast-110 saturate-110 transition-all duration-500",
+              activeVisual.objectPosition
+            )}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F0E] via-[#0B0F0E]/68 to-[#0B0F0E]/82" />
+          {/* Subtle top vignette for logo legibility while leaving upper/middle photo clear & vivid */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0B0F0E]/70 via-[#0B0F0E]/25 to-transparent" />
+          {/* Bottom-only editorial gradient for crisp copy & step cards */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0F0E] via-[#0B0F0E]/72 via-[46%] to-transparent" />
 
           <div className="relative z-10 flex items-center justify-between">
-            <FitFlowLogo href="/" size="md" />
-            <Badge variant="lime">{activeRoleCfg.shortLabel} Onboarding</Badge>
+            <FitFlowLogo href="/" size="md" forceLightText />
+            <Badge
+              variant="lime"
+              className="bg-[#0B0F0E]/80 text-[#B7F34A] border-[#B7F34A]/50 backdrop-blur-md"
+            >
+              {activeRoleCfg.shortLabel} Onboarding
+            </Badge>
           </div>
 
-          <div className="relative z-10 space-y-4 my-auto py-4">
-            <div className="space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#B7F34A]/35 bg-[#B7F34A]/15 px-3 py-1 text-xs font-semibold text-[#B7F34A]">
+          <div className="relative z-10 space-y-3.5 mt-auto pt-36 animate-in fade-in duration-300">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#B7F34A]/45 bg-[#0B0F0E]/75 backdrop-blur-md px-3 py-1 text-xs font-semibold text-[#B7F34A]">
                 <Sparkles className="h-3.5 w-3.5" /> {activeVisual.pill}
               </div>
-              <h2 className="text-3xl font-extrabold leading-tight tracking-tight">
+              <h2 className="text-[1.65rem] font-extrabold leading-tight tracking-tight drop-shadow-sm">
                 {activeVisual.headline}
               </h2>
-              <p className="text-xs italic text-[#B7F34A]/95 border-l-2 border-[#B7F34A] pl-3 py-0.5">
+              <p className="text-xs italic text-[#B7F34A] border-l-2 border-[#B7F34A] pl-3 py-0.5">
                 {activeVisual.quote}
               </p>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {activeVisual.steps.map((step) => (
                 <div
                   key={step.title}
-                  className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[#0B0F0E]/75 backdrop-blur-md px-3.5 py-2.5"
+                  className="flex items-start gap-2.5 rounded-xl border border-white/15 bg-[#0B0F0E]/72 backdrop-blur-md px-3.5 py-2"
                 >
                   <Check className="h-4 w-4 text-[#B7F34A] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-bold text-[#F8FAF7]">{step.title}</p>
-                    <p className="text-[11px] text-[#A6B0A8]">{step.desc}</p>
+                    <p className="text-[11px] text-[#C7D0C9]">{step.desc}</p>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
 
-          <div className="relative z-10 flex items-center justify-between rounded-2xl border border-white/10 bg-[#0B0F0E]/80 backdrop-blur-md px-4 py-3 text-xs">
-            <div className="flex items-center gap-2">
-              <QrCode className="h-4 w-4 text-[#B7F34A]" />
-              <span className="text-[#A6B0A8]">INR (₹) • IST • 18% GST Ready</span>
+            <div className="flex items-center justify-between rounded-2xl border border-white/15 bg-[#0B0F0E]/80 backdrop-blur-md px-4 py-2.5 text-xs">
+              <div className="flex items-center gap-2">
+                <QrCode className="h-4 w-4 text-[#B7F34A]" />
+                <span className="text-[#C7D0C9]">All Partner Gyms • INR (₹) • IST</span>
+              </div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 font-semibold text-[#B7F34A] hover:underline"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Home
+              </Link>
             </div>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 font-semibold text-[#B7F34A] hover:underline"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Home
-            </Link>
           </div>
         </div>
 

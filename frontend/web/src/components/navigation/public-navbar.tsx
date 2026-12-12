@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Sun, Moon, ArrowRight } from "lucide-react";
@@ -11,20 +11,68 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Features", href: "/#features" },
-  { label: "Solutions", href: "/#solutions" },
-  { label: "For Gym Owners", href: "/#owners" },
-  { label: "For Members", href: "/#members" },
-  { label: "Pricing", href: "/#pricing" },
-  { label: "About Us", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "Home", href: "/", sectionId: "top" },
+  { label: "Features", href: "/#features", sectionId: "features" },
+  { label: "Solutions", href: "/#solutions", sectionId: "solutions" },
+  { label: "For Gym Owners", href: "/#owners", sectionId: "owners" },
+  { label: "For Members", href: "/#members", sectionId: "members" },
+  { label: "Pricing", href: "/#pricing", sectionId: "pricing" },
+  { label: "About Us", href: "/about", sectionId: "" },
+  { label: "Contact", href: "/contact", sectionId: "" },
 ];
 
 export function PublicNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHashHref, setActiveHashHref] = useState<string>("/");
   const pathname = usePathname();
   const { theme, toggleTheme } = useApp();
+
+  // Keep active nav indicator synced with clicks, URL hash, and scroll position on Home (/)
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    const updateFromScroll = () => {
+      if (window.scrollY < 180) {
+        setActiveHashHref("/");
+        return;
+      }
+      const sections = ["features", "solutions", "owners", "members", "pricing"] as const;
+      let currentMatch = "/";
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= 160) {
+          currentMatch = `/#${id}`;
+        }
+      }
+      setActiveHashHref(currentMatch);
+    };
+
+    const onHashChange = () => {
+      const h = window.location.hash;
+      if (h) setActiveHashHref(`/${h}`);
+      else updateFromScroll();
+    };
+
+    window.addEventListener("scroll", updateFromScroll, { passive: true });
+    window.addEventListener("hashchange", onHashChange);
+    const initTimer = window.setTimeout(onHashChange, 0);
+    return () => {
+      window.clearTimeout(initTimer);
+      window.removeEventListener("scroll", updateFromScroll);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [pathname]);
+
+  const isNavItemActive = (item: (typeof NAV_LINKS)[number]) => {
+    if (pathname === "/") {
+      return activeHashHref === item.href;
+    }
+    if (item.href === "/#features" && pathname === "/features") return true;
+    if (item.href === "/#pricing" && pathname === "/pricing") return true;
+    return pathname === item.href;
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-color)]/80 bg-[var(--bg-primary)]/85 backdrop-blur-xl">
@@ -33,16 +81,21 @@ export function PublicNavbar() {
 
         <nav className="hidden xl:flex items-center gap-1" aria-label="Main navigation">
           {NAV_LINKS.map((item) => {
-            const active = pathname === item.href;
+            const active = isNavItemActive(item);
             return (
               <Link
                 key={item.label}
                 href={item.href}
+                onClick={() => {
+                  if (item.href === "/" || item.href.startsWith("/#")) {
+                    setActiveHashHref(item.href);
+                  }
+                }}
                 className={cn(
-                  "rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors whitespace-nowrap",
+                  "rounded-lg px-2.5 py-1.5 text-sm font-medium transition-all whitespace-nowrap border",
                   active
-                    ? "text-[var(--accent-text)] bg-[#B7F34A]/10"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
+                    ? "bg-[#B7F34A] text-[#0B0F0E] border-[#B7F34A] font-semibold shadow-sm"
+                    : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
                 )}
               >
                 {item.label}
@@ -55,7 +108,7 @@ export function PublicNavbar() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
             aria-label="Toggle color theme"
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -103,16 +156,29 @@ export function PublicNavbar() {
             className="xl:hidden border-t border-[var(--border-color)] bg-[var(--bg-secondary)] overflow-hidden"
           >
             <div className="space-y-1 px-4 py-4">
-              {NAV_LINKS.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="block rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {NAV_LINKS.map((item) => {
+                const active = isNavItemActive(item);
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => {
+                      if (item.href === "/" || item.href.startsWith("/#")) {
+                        setActiveHashHref(item.href);
+                      }
+                      setMobileOpen(false);
+                    }}
+                    className={cn(
+                      "block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                      active
+                        ? "bg-[#B7F34A] text-[#0B0F0E] font-semibold"
+                        : "text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
               <div className="pt-3 flex gap-2 border-t border-[var(--border-color)] mt-2">
                 <Link href="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
                   <Button variant="outline" className="w-full">
@@ -130,4 +196,3 @@ export function PublicNavbar() {
     </header>
   );
 }
-
